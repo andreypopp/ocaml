@@ -941,6 +941,7 @@ end
 
 module type Toplevel_options = sig
   include Core_options
+  val _i : unit -> unit
   val _init : string -> unit
   val _noinit : unit -> unit
   val _no_version : unit -> unit
@@ -1215,6 +1216,7 @@ struct
     mk_absname F._absname;
     mk_no_absname F._no_absname;
     mk_alert F._alert;
+    mk_i F._i;
     mk_i_variance F._i_variance;
     mk_I F._I;
     mk_H F._H;
@@ -1464,6 +1466,7 @@ module Make_opttop_options (F : Opttop_options) = struct
     mk_no_absname F._no_absname;
     mk_alert F._alert;
     mk_compact F._compact;
+    mk_i F._i;
     mk_i_variance F._i_variance;
     mk_I F._I;
     mk_H F._H;
@@ -1916,6 +1919,7 @@ module Default = struct
 
     let _args (_:string) = (* placeholder: wrap_expand Arg.read_arg *) [||]
     let _args0 (_:string) = (* placeholder: wrap_expand Arg.read_arg0 *) [||]
+    let _i = set check_only
     let _init s = init_file := (Some s)
     let _no_version = set noversion
     let _noinit = set noinit

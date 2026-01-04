@@ -164,6 +164,11 @@ let execute_phrase print_outcome ppf phr =
       let phrase_name = "TOP" ^ string_of_int !phrase_seqid in
       Compilenv.reset ?packname:None phrase_name;
       let (str, sg', newenv) = typecheck_phrase ppf oldenv sstr in
+      if !Clflags.check_only then begin
+        Warnings.check_fatal ();
+        toplevel_env := newenv;
+        true
+      end else begin
       (* `let _ = <expression>` or even just `<expression>` require special
          handling in toplevels, or nothing is displayed. In bytecode, the
          lambda for <expression> is directly executed and the result _is_ the
@@ -253,6 +258,7 @@ let execute_phrase print_outcome ppf phr =
       with x ->
         toplevel_env := oldenv; raise x
       end
+      end
   | Ptop_dir {pdir_name = {Location.txt = dir_name}; pdir_arg } ->
       try_run_directive ppf dir_name pdir_arg
 
@@ -274,6 +280,8 @@ let load_file _ (* fixme *) ppf name0 =
   match name with
   | None -> fprintf ppf "File not found: %s@." name0; false
   | Some name ->
+    if !Clflags.check_only then true
+    else
     let fn,tmp =
       if Filename.check_suffix name ".cmx" || Filename.check_suffix name ".cmxa"
       then

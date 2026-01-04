@@ -80,6 +80,7 @@ val standard_library_default : string option ref
 val no_std_include : bool ref
 val no_cwd : bool ref
 val print_types : bool ref
+val check_only : bool ref
 val make_archive : bool ref
 val debug : bool ref
 val debug_full : bool ref

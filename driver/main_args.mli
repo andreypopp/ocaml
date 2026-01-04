@@ -140,6 +140,7 @@ end
 
 module type Toplevel_options = sig
   include Core_options
+  val _i : unit -> unit
   val _init : string -> unit
   val _noinit : unit -> unit
   val _no_version : unit -> unit

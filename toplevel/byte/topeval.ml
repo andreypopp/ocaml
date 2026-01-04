@@ -124,6 +124,11 @@ let execute_phrase print_outcome ppf phr =
   | Ptop_def sstr ->
       let oldenv = !toplevel_env in
       let (str, sg', newenv) = typecheck_phrase ppf oldenv sstr in
+      if !Clflags.check_only then begin
+        Warnings.check_fatal ();
+        toplevel_env := newenv;
+        true
+      end else begin
       let lam = Translmod.transl_toplevel_definition str in
       Warnings.check_fatal ();
       begin try
@@ -177,6 +182,7 @@ let execute_phrase print_outcome ppf phr =
         end
       with x ->
         toplevel_env := oldenv; raise x
+      end
       end
   | Ptop_dir {pdir_name = {Location.txt = dir_name}; pdir_arg } ->
       try_run_directive ppf dir_name pdir_arg
@@ -247,6 +253,8 @@ let rec load_file recursive ppf name =
   match filename with
   | None -> fprintf ppf "Cannot find file %s.@." name; false
   | Some filename ->
+      if !Clflags.check_only then true
+      else
       let ic = open_in_bin filename in
       Misc.try_finally
         ~always:(fun () -> close_in ic)
